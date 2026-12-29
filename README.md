@@ -9,6 +9,42 @@ application passwords). WordPress.com is different: its public API wants an
 OAuth2 access token and lives at `public-api.wordpress.com`. `wp-post` handles
 that bit for you.
 
+## Quick start
+
+1. **Install:**
+
+   ```bash
+   git clone https://github.com/tonythomas01/wp-post.git
+   install -Dm755 wp-post/wp-post.py ~/.local/bin/wp-post
+   ```
+
+2. **Get credentials** (one-time):
+   - Create an OAuth2 application at <https://developer.wordpress.com/apps/>
+     (note its **Client ID** and **Client Secret**).
+   - Create an **application password** at
+     <https://wordpress.com/me/security> → *Two-step authentication* →
+     *Application passwords*.
+
+3. **Save them** in `~/.config/wp-post.json` (chmod 600):
+
+   ```json
+   {
+     "client_id": "...",
+     "client_secret": "...",
+     "username": "your-wpcom-username",
+     "password": "xxxx xxxx xxxx xxxx"
+   }
+   ```
+
+4. **Post:** write `post.md` starting with `# Title`, then:
+
+   ```bash
+   wp-post --site yourblog.wordpress.com --file post.md --image shot.png
+   ```
+
+   It uploads the image, converts the Markdown, and creates a **draft** —
+   open the printed URL to review and publish.
+
 ## Usage
 
 ```bash
