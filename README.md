@@ -1,0 +1,81 @@
+# wp-post
+
+Publish Markdown files to a **WordPress.com** site from the terminal.
+
+A tiny, dependency-free (Python standard library only) CLI that talks to the
+WordPress.com public REST API. There are several Markdown-to-WordPress tools
+around, but almost all of them target *self-hosted* WordPress (`/wp-json` +
+application passwords). WordPress.com is different: its public API wants an
+OAuth2 access token and lives at `public-api.wordpress.com`. `wp-post` handles
+that bit for you.
+
+## Usage
+
+```bash
+# create a draft from a Markdown file whose first line is '# Title'
+wp-post --site yourblog.wordpress.com --file post.md
+
+# with a screenshot uploaded and inserted at the top
+wp-post --site yourblog.wordpress.com --file post.md --image shot.png
+
+# explicit title + body
+wp-post --site yourblog.wordpress.com --title "Hello" --markdown post.md
+
+# just upload an image, print its details
+wp-post --site yourblog.wordpress.com --upload-image shot.png
+
+# see the HTML that would be sent, without touching the network
+wp-post --site yourblog.wordpress.com --file post.md --dry-run
+
+# tags / categories / excerpt / publish instead of draft
+wp-post --site yourblog.wordpress.com --file post.md \
+        --tags linux,fedora --categories tech --status publish
+```
+
+The site can be set once with `WP_SITE=yourblog.wordpress.com`.
+
+## Authentication
+
+The WordPress.com public API needs an OAuth2 access token. `wp-post` will
+exchange an **application password** for one.
+
+1. Create a WordPress.com **OAuth2 application** (client ID + client secret)
+   at <https://developer.wordpress.com/apps/>.
+2. Create an **application password** for your account at
+   <https://wordpress.com/me/security>.
+3. Put them in `~/.config/wp-post.json` (chmod 600):
+
+   ```json
+   {
+     "client_id": "...",
+     "client_secret": "...",
+     "username": "your-wpcom-username",
+     "password": "xxxx xxxx xxxx xxxx"
+   }
+   ```
+
+   `wp-post` performs the OAuth2 password-grant exchange
+   (`/oauth2/token`), gets an `access_token`, and caches it back into the
+   same file.
+
+Alternatively, supply a ready-made OAuth2 access token through the
+`WP_TOKEN` environment variable, `~/.config/wp-token`, or `--token`.
+
+## Install
+
+```bash
+install -Dm755 wp-post.py ~/.local/bin/wp-post
+```
+
+That's it — no dependencies beyond Python 3.
+
+## What Markdown is supported?
+
+`wp-post` has a small, built-in Markdown renderer: headings, fenced code
+blocks (with escaping), bold/italic, inline code, links, ordered and unordered
+lists, and paragraphs. That covers ordinary blog posts; anything fancier you
+can tweak in the WordPress editor afterwards (the draft opens there).
+
+## Licence
+
+MIT
