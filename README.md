@@ -30,6 +30,17 @@ wp-post --site yourblog.wordpress.com --file post.md --dry-run
 # tags / categories / excerpt / publish instead of draft
 wp-post --site yourblog.wordpress.com --file post.md \
         --tags linux,fedora --categories tech --status publish
+
+# featured image, slug, format, date
+wp-post --site yourblog.wordpress.com --file post.md \
+        --featured-image cover.png --slug my-post \
+        --format standard --date "2026-12-29 10:00:00"
+
+# update an existing post
+wp-post --site yourblog.wordpress.com --post-id 1234 --file post.md
+
+# script-friendly: print the API response as JSON
+wp-post --site yourblog.wordpress.com --file post.md --json
 ```
 
 The site can be set once with `WP_SITE=yourblog.wordpress.com`.
@@ -71,10 +82,25 @@ That's it — no dependencies beyond Python 3.
 
 ## What Markdown is supported?
 
-`wp-post` has a small, built-in Markdown renderer: headings, fenced code
-blocks (with escaping), bold/italic, inline code, links, ordered and unordered
-lists, and paragraphs. That covers ordinary blog posts; anything fancier you
-can tweak in the WordPress editor afterwards (the draft opens there).
+`wp-post` has a built-in, dependency-free Markdown renderer:
+
+- ATX headings (`#` … `######`)
+- fenced code blocks, with a `language-…` class from the fence info
+- GFM tables (with column alignment)
+- blockquotes, horizontal rules
+- ordered and unordered lists (wrapped continuation lines are folded in)
+- `**bold**`, `*italic*`, `~~strike~~`, `` `inline code` ``
+- links `[text](url)`, images `![alt](url)`, autolinks `<https://…>`
+- HTML escaping of raw `& < >`
+
+Anything fancier can be tweaked in the WordPress editor afterwards (the draft
+opens there).
+
+## Development
+
+```bash
+python3 test_render.py   # renderer self-check, no dependencies
+```
 
 ## Licence
 
